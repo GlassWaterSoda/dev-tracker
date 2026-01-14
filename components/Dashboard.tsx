@@ -45,7 +45,7 @@ const Dashboard: React.FC<DashboardProps> = ({ logs, tracks, targetDate, onDelet
     // Pace Evaluation
     let paceLabel = "Starting Out";
     let paceColor = "text-slate-400";
-    if (weeklyAverage >= 40) { e: paceLabel = "Elite Pace"; paceColor = "text-emerald-500"; }
+    if (weeklyAverage >= 40) { paceLabel = "Elite Pace"; paceColor = "text-emerald-500"; }
     else if (weeklyAverage >= 20) { paceLabel = "High Intensity"; paceColor = "text-blue-500"; }
     else if (weeklyAverage >= 10) { paceLabel = "Moderate Pace"; paceColor = "text-indigo-500"; }
     else if (weeklyAverage > 0) { paceLabel = "Maintenance"; paceColor = "text-amber-500"; }

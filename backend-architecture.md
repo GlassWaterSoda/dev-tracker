@@ -1,59 +1,126 @@
 
-# DevMarathon Tracker: Backend Architecture & MERN Implementation
+# DevMarathon Tracker: Complete Backend Integration Guide
 
-## 1. Mongoose Schemas
+This guide is designed for absolute beginners to build a robust Node.js/Express/MongoDB backend for your tracker.
 
-### User Schema (`models/User.js`)
+## Phase 0: The Big Picture
+In the MERN stack, the **Backend (Server)** is the brain that stores data permanently. The **Frontend (React)** is the face that users interact with. They communicate via **API Calls**.
+
+---
+
+## Phase 1: Local Environment Setup
+1. **Install Node.js**: Download the LTS version from [nodejs.org](https://nodejs.org/).
+2. **Setup Folder**: Open your project folder in VS Code. Create a new folder called `server`.
+3. **Initialize**: Open your terminal inside the `server` folder and run:
+   ```bash
+   npm init -y
+   npm install express mongoose dotenv cors bcryptjs jsonwebtoken cookie-parser
+   ```
+4. **Project Structure**: Create these folders inside `server`:
+   - `models/` (Data structure)
+   - `routes/` (URL endpoints)
+   - `controllers/` (Logic for each endpoint)
+   - `middleware/` (Security checks)
+
+---
+
+## Phase 2: Database (MongoDB Atlas)
+1. **Sign Up**: Create a free account at [MongoDB Atlas](https://www.mongodb.com/cloud/atlas).
+2. **Cluster**: Create a free "Shared" cluster.
+3. **Database User**: Go to "Database Access" and create a user with a password (remember it!).
+4. **Network Access**: Go to "Network Access" and "Add IP Address". Choose "Allow Access from Anywhere" (for development).
+5. **Connection String**: Click "Connect" -> "Drivers". Copy the `mongodb+srv://...` string.
+
+---
+
+## Phase 3: Configuration (.env)
+Create a `.env` file in your `server` folder:
+```env
+PORT=5000
+MONGODB_URI=paste_your_mongodb_string_here
+JWT_SECRET=super_secret_random_code
+FRONTEND_URL=http://localhost:5173
+```
+*Note: Replace `paste_your_mongodb_string_here` with your real string, including your password.*
+
+---
+
+## Phase 4: Create the Server (server/index.js)
+This is your entry point.
 ```javascript
-const userSchema = new mongoose.Schema({
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
-  targetDate: { type: Date, default: () => new Date(Date.now() + 14 * 30 * 24 * 60 * 60 * 1000) },
-  streakCount: { type: Number, default: 0 },
-  lastLoggedAt: { type: Date }
-}, { timestamps: true });
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const cookieParser = require('cookie-parser');
+require('dotenv').config();
+
+const app = express();
+
+// Middleware
+app.use(express.json());
+app.use(cookieParser());
+app.use(cors({ origin: process.env.FRONTEND_URL, credentials: true }));
+
+// DB Connection
+mongoose.connect(process.env.MONGODB_URI)
+  .then(() => console.log("✅ MongoDB Connected"))
+  .catch(err => console.log("❌ DB Error:", err));
+
+// Basic Route
+app.get('/', (req, res) => res.send("DevMarathon API is running..."));
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`🚀 Server on port ${PORT}`));
 ```
 
-### Track Schema (`models/Track.js`)
-```javascript
-const trackSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  name: { type: String, required: true },
-  color: { type: String, default: '#4F46E5' }
-}, { timestamps: true });
-```
+---
 
-### Log Schema (`models/Log.js`)
+## Phase 5: Mongoose Schemas (server/models/Log.js)
 ```javascript
+const mongoose = require('mongoose');
 const logSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  trackId: { type: mongoose.Schema.Types.ObjectId, ref: 'Track', required: true },
-  duration: { type: Number, required: true }, // Hours
-  date: { type: Date, required: true },
-  concepts: { type: String, required: true },
-  difficulty: { type: Number, min: 1, max: 10 },
-  resources: { type: String } // URL
-}, { timestamps: true });
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  trackId: { type: String, required: true },
+  duration: Number,
+  date: Date,
+  startTime: String,
+  endTime: String,
+  concepts: String,
+  difficulty: Number,
+  resources: String
+});
+module.exports = mongoose.model('Log', logSchema);
 ```
 
-## 2. Implementation Steps
+---
 
-### Phase 1: Backend Setup
-1. **Init:** `npm init`, install `express mongoose jsonwebtoken bcrypt cookie-parser cors dotenv`.
-2. **Middleware:** Setup `auth.js` middleware to verify JWT from HttpOnly cookies.
-3. **Auth Routes:** `POST /api/register`, `POST /api/login`, `POST /api/logout`.
-4. **CRUD Routes:**
-   - `GET /api/tracks` & `POST /api/tracks`
-   - `GET /api/logs` (with date range query params)
-   - `POST /api/logs`
-   - `DELETE /api/logs/:id`
+## Phase 6: Connecting the Frontend
+In your React app:
+1. **Install Axios**: `npm install axios`
+2. **Create Client**: Create `src/services/api.js`:
+   ```javascript
+   import axios from 'axios';
+   const api = axios.create({
+     baseURL: 'http://localhost:5000',
+     withCredentials: true
+   });
+   export default api;
+   ```
+3. **Fetch Data**: In `App.tsx`:
+   ```javascript
+   useEffect(() => {
+     const fetchData = async () => {
+       try {
+         const response = await api.get('/api/logs');
+         setLogs(response.data);
+       } catch (err) {
+         console.error("API Error:", err);
+       }
+     };
+     fetchData();
+   }, []);
+   ```
 
-### Phase 2: Frontend Integration
-1. **API Client:** Setup an Axios instance with `withCredentials: true`.
-2. **Context:** Create an `AuthContext` to manage user sessions.
-3. **Data Sync:** Implement React Query or simple `useEffect` hooks to fetch tracks/logs from the real API.
-4. **Logic:** Migrate the LocalStorage logic in `App.tsx` to the API calls.
-
-### Phase 3: Advanced Features
-1. **AI Endpoint:** Create a `POST /api/report/generate` endpoint that uses the Google GenAI SDK to handle the "Saturday Report" logic on the server side to protect your API key.
-2. **Streak Engine:** Create a background job (or update on log) to calculate the "Seinfeld Streak" accurately.
+## Final Step: Run It!
+Terminal 1 (Backend): `cd server && node index.js`
+Terminal 2 (Frontend): `npm run dev`

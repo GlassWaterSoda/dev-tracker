@@ -11,18 +11,17 @@ interface TrackDetailProps {
 }
 
 /**
- * Mastery Levels adjusted to a logarithmic-style scale (Growth Factor ~2.5x - 3x per level)
- * This ensures that while early levels feel achievable, higher levels represent 
- * a significant commitment of hundreds or thousands of hours.
+ * Mastery Levels adjusted to a logarithmic-style scale
+ * Requirements increase significantly as levels progress.
  */
 const MASTERY_LEVELS = [
-  { level: 0, name: "Initiate", hours: 0, icon: <Sparkles size={14} /> },
-  { level: 1, name: "Novice", hours: 10, icon: <Book size={14} /> },
-  { level: 2, name: "Apprentice", hours: 50, icon: <Medal size={14} /> },
-  { level: 3, name: "Practitioner", hours: 200, icon: <Target size={14} /> },
-  { level: 4, name: "Expert", hours: 600, icon: <Trophy size={14} /> },
-  { level: 5, name: "Grandmaster", hours: 1500, icon: <Crown size={14} /> },
-  { level: 6, name: "Legend", hours: 4000, icon: <Zap size={14} /> }
+  { level: 0, name: "Initiate", hours: 0, icon: <Sparkles size={16} /> },
+  { level: 1, name: "Novice", hours: 10, icon: <Book size={16} /> },
+  { level: 2, name: "Apprentice", hours: 50, icon: <Medal size={16} /> },
+  { level: 3, name: "Practitioner", hours: 200, icon: <Target size={16} /> },
+  { level: 4, name: "Expert", hours: 600, icon: <Trophy size={16} /> },
+  { level: 5, name: "Grandmaster", hours: 1500, icon: <Crown size={16} /> },
+  { level: 6, name: "Legend", hours: 4000, icon: <Zap size={16} /> }
 ];
 
 const TrackDetail: React.FC<TrackDetailProps> = ({ track, logs, onDeleteLog }) => {
@@ -139,17 +138,19 @@ const TrackDetail: React.FC<TrackDetailProps> = ({ track, logs, onDeleteLog }) =
         </div>
 
         {/* Level Roadmap Timeline */}
-        <div className="px-8 pb-10 pt-6 border-t border-slate-50 mt-4 bg-slate-50/50">
+        <div className="px-8 pb-14 pt-8 border-t border-slate-50 mt-4 bg-slate-50/50">
            <div className="relative">
-              <div className="absolute top-1/2 left-0 w-full h-1 bg-slate-200 -translate-y-1/2 rounded-full" />
+              {/* Timeline Track */}
+              <div className="absolute top-1/2 left-0 w-full h-2 bg-slate-200 -translate-y-1/2 rounded-full" />
               <div 
-                className="absolute top-1/2 left-0 h-1 -translate-y-1/2 rounded-full transition-all duration-1000"
+                className="absolute top-1/2 left-0 h-2 -translate-y-1/2 rounded-full transition-all duration-1000 shadow-[0_0_8px_rgba(0,0,0,0.1)]"
                 style={{ 
                   width: `${(mastery.current.level / (MASTERY_LEVELS.length - 1)) * 100}%`,
                   backgroundColor: track.color 
                 }}
               />
 
+              {/* Mastery Icons along Timeline */}
               <div className="relative flex justify-between items-center w-full">
                 {MASTERY_LEVELS.map((level) => {
                   const isCompleted = totalHours >= level.hours;
@@ -158,20 +159,25 @@ const TrackDetail: React.FC<TrackDetailProps> = ({ track, logs, onDeleteLog }) =
                   return (
                     <div key={level.level} className="flex flex-col items-center group relative">
                       <div 
-                        className={`w-8 h-8 rounded-full border-4 flex items-center justify-center transition-all duration-500 z-10 ${
-                          isCompleted ? 'border-white shadow-md' : 'border-slate-100 bg-slate-200'
-                        } ${isCurrent ? 'scale-125 animate-pulse' : ''}`}
+                        className={`w-10 h-10 rounded-full border-4 flex items-center justify-center transition-all duration-500 z-10 shadow-sm ${
+                          isCompleted ? 'border-white' : 'border-slate-100 bg-slate-200'
+                        } ${isCurrent ? 'scale-125 ring-4 ring-indigo-500/20 animate-pulse' : 'hover:scale-110'}`}
                         style={{ backgroundColor: isCompleted ? track.color : undefined }}
                       >
-                        <div className={`transition-colors ${isCompleted ? 'text-white' : 'text-slate-400'}`}>
+                        <div className={`transition-all duration-300 ${isCompleted ? 'text-white scale-110 drop-shadow-sm' : 'text-slate-400'}`}>
                           {level.icon}
                         </div>
                       </div>
-                      <div className="absolute -bottom-8 whitespace-nowrap text-center">
-                        <span className={`text-[9px] font-black uppercase tracking-tighter block ${isCurrent ? 'text-slate-900' : 'text-slate-400'}`}>
+                      <div className="absolute -bottom-10 whitespace-nowrap text-center">
+                        <span className={`text-[10px] font-black uppercase tracking-tighter block ${isCurrent ? 'text-slate-900 scale-110' : 'text-slate-400'}`}>
                           {level.name}
                         </span>
-                        <span className="text-[8px] text-slate-400 block font-bold">{level.hours}h</span>
+                        <span className="text-[9px] text-slate-400 block font-bold">{level.hours}h</span>
+                      </div>
+                      
+                      {/* Tooltip on Hover */}
+                      <div className="absolute bottom-full mb-3 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 text-white text-[10px] px-3 py-1.5 rounded-lg whitespace-nowrap pointer-events-none z-20 font-bold uppercase tracking-widest shadow-xl">
+                        {level.hours} Total Hours Required
                       </div>
                     </div>
                   );
@@ -186,7 +192,6 @@ const TrackDetail: React.FC<TrackDetailProps> = ({ track, logs, onDeleteLog }) =
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Dedication Graph */}
         <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between mb-8">
             <div>
@@ -224,7 +229,6 @@ const TrackDetail: React.FC<TrackDetailProps> = ({ track, logs, onDeleteLog }) =
           </div>
         </div>
 
-        {/* Neural Concept Map */}
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <div className="mb-6">
             <h3 className="text-lg font-bold text-slate-800 flex items-center space-x-2">
@@ -311,16 +315,11 @@ const TrackDetail: React.FC<TrackDetailProps> = ({ track, logs, onDeleteLog }) =
                <div className="w-2 h-2 rounded-full bg-red-500" />
                <span>Critical</span>
              </div>
-             <div className="flex items-center space-x-1">
-               <div className="w-2 h-2 rounded-full bg-red-800" />
-               <span>Burnout Risk</span>
-             </div>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Project Association */}
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <h3 className="text-lg font-bold text-slate-800 mb-6 flex items-center space-x-2">
             <GithubIcon size={18} className="text-slate-900" />
@@ -350,25 +349,9 @@ const TrackDetail: React.FC<TrackDetailProps> = ({ track, logs, onDeleteLog }) =
                 <p className="text-sm">No GitHub project linked to this track.</p>
               </div>
             )}
-            
-            {Array.from(new Set(logs.map(l => l.resources).filter(Boolean))).slice(0, 5).map((url, idx) => (
-              <a 
-                key={idx}
-                href={url} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center justify-between p-3 bg-white border border-slate-100 rounded-xl group hover:border-indigo-200 transition-all"
-              >
-                <div className="flex items-center space-x-3">
-                  <ExternalLink size={16} className="text-slate-300" />
-                  <span className="text-xs text-slate-600 truncate max-w-xs">{url}</span>
-                </div>
-              </a>
-            ))}
           </div>
         </div>
 
-        {/* Recent Session History */}
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <h3 className="text-lg font-bold text-slate-800 mb-6 flex items-center space-x-2">
             <Clock size={18} className="text-indigo-500" />
